@@ -38,6 +38,10 @@ int main() {
     Maze cyc = parse("# start 1\n# goal 9\n1 2\n2 3\n3 1\n3 9\n");
     assert(isValidPath(cyc, solveDFS(cyc)));
 
+    // Duplicate edges and self-loops are tolerated and do not change the path.
+    Maze dup = parse("# start 1\n# goal 3\n1 2\n2 1\n1 2\n2 2\n2 3\n");
+    assert((solveDFS(dup) == std::vector<int>{1, 2, 3}));
+
     // Unreachable goal.
     Maze split = parse("# start 1\n# goal 4\n1 2\n3 4\n");
     assert(solveDFS(split).empty());
