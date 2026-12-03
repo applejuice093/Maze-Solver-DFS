@@ -2,6 +2,7 @@
 // Run with: make test
 #include <cassert>
 #include <iostream>
+#include <random>
 #include <sstream>
 #include <stdexcept>
 
@@ -145,6 +146,29 @@ int main() {
     assert((solveBFS(same) == std::vector<int>{2}));
     assert(solveBFS(ghost).empty());
     assert(solveBFS(corridor).size() == static_cast<size_t>(kLen));
+
+    // Randomised check on 500 small graphs (fixed seed, so reproducible):
+    // DFS and BFS must agree on whether the goal is reachable, both paths must
+    // be valid and BFS must never be longer than DFS.
+    std::mt19937 rng(20261203);
+    for (int round = 0; round < 500; ++round) {
+        Maze r;
+        std::uniform_int_distribution<int> node(0, 14);
+        int edges = 5 + static_cast<int>(rng() % 20);
+        for (int e = 0; e < edges; ++e) r.addEdge(node(rng), node(rng));
+        auto it = r.adj.begin();
+        std::advance(it, rng() % r.adj.size());
+        r.start = it->first;
+        it = r.adj.begin();
+        std::advance(it, rng() % r.adj.size());
+        r.goal = it->first;
+        std::vector<int> d = solveDFS(r), b = solveBFS(r);
+        assert(d.empty() == b.empty());
+        if (!d.empty()) {
+            assert(isValidPath(r, d) && isValidPath(r, b));
+            assert(b.size() <= d.size());
+        }
+    }
 
     // Bundled sample mazes must all be solvable.
     for (const char* f : {"maze/maze1.edges", "maze/maze2.edges", "maze/maze3.edges"}) {
