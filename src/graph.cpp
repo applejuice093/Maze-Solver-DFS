@@ -1,6 +1,7 @@
 // graph.cpp - Parsing of ".edges" maze files.
 #include "graph.h"
 
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -107,6 +108,12 @@ Maze parseEdges(std::istream& in) {
 }
 
 Maze loadEdgesFile(const std::string& path) {
+    // On Linux/macOS an ifstream happily "opens" a directory and then reads
+    // nothing, which surfaced as a confusing "missing header" error.
+    std::error_code ec;
+    if (std::filesystem::is_directory(path, ec)) {
+        throw std::runtime_error(path + " is a directory, not a .edges file");
+    }
     std::ifstream f(path);
     if (!f) throw std::runtime_error("cannot open " + path);
     return parseEdges(f);

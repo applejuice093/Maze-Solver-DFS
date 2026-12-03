@@ -19,6 +19,12 @@ expect 0 "sample maze 1 is solvable" "$BIN" maze/maze1.edges
 expect 0 "--help succeeds" "$BIN" --help
 expect 2 "no arguments is a usage error" "$BIN"
 expect 2 "missing file is an input error" "$BIN" maze/does-not-exist.edges
+expect 2 "a directory is an input error" "$BIN" maze
+err=$("$BIN" maze 2>&1)
+case "$err" in
+    *"is a directory"*) ;;
+    *) echo "FAIL: directory error message: $err"; fail=1 ;;
+esac
 
 reachable='# start 1
 # goal 3
