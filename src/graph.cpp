@@ -5,6 +5,16 @@
 #include <sstream>
 #include <stdexcept>
 
+// True if the whole token is an optionally signed run of decimal digits.
+static bool isIntegerToken(const std::string& t) {
+    size_t i = (!t.empty() && (t[0] == '-' || t[0] == '+')) ? 1 : 0;
+    if (i == t.size()) return false;
+    for (; i < t.size(); ++i) {
+        if (t[i] < '0' || t[i] > '9') return false;
+    }
+    return true;
+}
+
 void Maze::addEdge(int a, int b) {
     // Maze passages are two-way, so store the edge in both directions.
     adj[a].push_back(b);
@@ -52,8 +62,15 @@ Maze parseEdges(std::istream& in) {
         int a, b;
         std::istringstream edge(line);
         if (!(edge >> a >> b)) {
-            throw std::runtime_error("line " + std::to_string(lineNo) +
-                                     ": expected two node ids");
+            // Distinguish "1 99999999999" (a number too big for an int)
+            // from genuinely non-numeric input such as "1 x".
+            std::istringstream tokens(line);
+            std::string ta, tb;
+            tokens >> ta >> tb;
+            const char* why = (isIntegerToken(ta) && isIntegerToken(tb))
+                                  ? ": node id out of range"
+                                  : ": expected two node ids";
+            throw std::runtime_error("line " + std::to_string(lineNo) + why);
         }
         if (a < 0 || b < 0) {
             throw std::runtime_error("line " + std::to_string(lineNo) +

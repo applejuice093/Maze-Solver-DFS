@@ -66,6 +66,12 @@ int main() {
     assert(errorOf("# start 1\n1 2\n") == "missing '# goal' header");
     assert(errorOf("1 2\n") == "missing '# start' and '# goal' headers");
 
+    // Ids too large for an int get a specific message, not "expected two".
+    assert(errorOf("# start 1\n# goal 2\n1 99999999999\n") ==
+           "line 3: node id out of range");
+    assert(errorOf("# start 1\n# goal 2\n1 x\n") ==
+           "line 3: expected two node ids");
+
     // Malformed edge line is rejected.
     threw = false;
     try { parse("# start 1\n# goal 2\n1 x\n"); } catch (const std::runtime_error&) { threw = true; }
