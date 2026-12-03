@@ -57,6 +57,15 @@ int main() {
     try { parse("1 2\n"); } catch (const std::runtime_error&) { threw = true; }
     assert(threw);
 
+    // The error names the header that is missing.
+    auto errorOf = [](const std::string& text) -> std::string {
+        try { parse(text); } catch (const std::runtime_error& e) { return e.what(); }
+        return "";
+    };
+    assert(errorOf("# goal 2\n1 2\n") == "missing '# start' header");
+    assert(errorOf("# start 1\n1 2\n") == "missing '# goal' header");
+    assert(errorOf("1 2\n") == "missing '# start' and '# goal' headers");
+
     // Malformed edge line is rejected.
     threw = false;
     try { parse("# start 1\n# goal 2\n1 x\n"); } catch (const std::runtime_error&) { threw = true; }

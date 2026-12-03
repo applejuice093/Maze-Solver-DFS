@@ -69,9 +69,13 @@ Maze parseEdges(std::istream& in) {
         }
         m.addEdge(a, b);
     }
-    if (m.start < 0 || m.goal < 0) {
-        throw std::runtime_error("missing '# start' or '# goal' header");
+    // Name the header that is actually missing instead of a generic
+    // "start or goal" message, so the fix is obvious.
+    if (m.start < 0 && m.goal < 0) {
+        throw std::runtime_error("missing '# start' and '# goal' headers");
     }
+    if (m.start < 0) throw std::runtime_error("missing '# start' header");
+    if (m.goal < 0) throw std::runtime_error("missing '# goal' header");
     // Catch typos such as "# goal 63" in a maze whose exit is cell 64: the
     // solver would otherwise just report "no path".
     if (!m.hasNode(m.start)) {
