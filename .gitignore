@@ -43,3 +43,10 @@
 # Build output
 build/
 build-cmake/
+build-*/
+
+# Editor / tooling files
+.vscode/
+.idea/
+.cache/
+compile_commands.json
