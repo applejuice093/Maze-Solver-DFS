@@ -19,8 +19,12 @@ std::vector<int> solveDFS(const Maze& maze) {
     // current node was copied and re-sorted on every loop iteration, which
     // made the search O(E * deg log deg) instead of O(V + E).
     std::map<int, std::vector<int>> sorted = maze.adj;
-    for (auto& entry : sorted) {
-        std::sort(entry.second.begin(), entry.second.end());
+    // Repeated edges ("1 2" and "2 1") and self-loops ("3 3") are legal in
+    // .edges files; drop them here so every neighbour is tried only once.
+    for (auto& [node, nbrs] : sorted) {
+        std::sort(nbrs.begin(), nbrs.end());
+        nbrs.erase(std::unique(nbrs.begin(), nbrs.end()), nbrs.end());
+        nbrs.erase(std::remove(nbrs.begin(), nbrs.end(), node), nbrs.end());
     }
 
     std::set<int> visited{maze.start};

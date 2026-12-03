@@ -11,7 +11,9 @@ plain-text graph (`mazeN.edges`) that the solver reads.
 7 8
 ```
 
-* Each cell of the maze is a node identified by a non-negative integer id.
+* Each cell of the maze is a node identified by a non-negative integer id
+  that fits in a 32-bit `int` (0 to 2147483647); bigger ids are reported as
+  `node id out of range`.
 * `# start N` and `# goal N` are required header lines naming the entry and
   exit cells. Each must appear exactly once, with exactly one non-negative
   id, and both cells must appear in at least one edge. The space after `#`
@@ -21,6 +23,8 @@ plain-text graph (`mazeN.edges`) that the solver reads.
   with no wall between them. Edges are undirected, so `A B` and `B A` mean
   the same thing. An edge may be followed by a `# comment`, but nothing else
   (`1 2 3` is an error, not the edge `1 2`).
+* Listing the same passage twice (`1 2` and `2 1`) or a self-loop (`3 3`)
+  is allowed and harmless; the solver ignores the repeats.
 * Blank lines are ignored. Windows (CRLF) line endings are fine.
 
 Any violation stops the solver with exit status 2 and an error message that
@@ -29,6 +33,7 @@ includes the line number, for example:
 ```text
 error: line 7: unexpected text after edge: '3'
 error: goal node 63 does not appear in any edge
+error: missing '# goal' header
 ```
 
 ## Adding a new maze

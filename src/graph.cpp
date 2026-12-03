@@ -1,9 +1,20 @@
 // graph.cpp - Parsing of ".edges" maze files.
 #include "graph.h"
 
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+
+// True if the whole token is an optionally signed run of decimal digits.
+static bool isIntegerToken(const std::string& t) {
+    size_t i = (!t.empty() && (t[0] == '-' || t[0] == '+')) ? 1 : 0;
+    if (i == t.size()) return false;
+    for (; i < t.size(); ++i) {
+        if (t[i] < '0' || t[i] > '9') return false;
+    }
+    return true;
+}
 
 void Maze::addEdge(int a, int b) {
     // Maze passages are two-way, so store the edge in both directions.
@@ -52,8 +63,15 @@ Maze parseEdges(std::istream& in) {
         int a, b;
         std::istringstream edge(line);
         if (!(edge >> a >> b)) {
-            throw std::runtime_error("line " + std::to_string(lineNo) +
-                                     ": expected two node ids");
+            // Distinguish "1 99999999999" (a number too big for an int)
+            // from genuinely non-numeric input such as "1 x".
+            std::istringstream tokens(line);
+            std::string ta, tb;
+            tokens >> ta >> tb;
+            const char* why = (isIntegerToken(ta) && isIntegerToken(tb))
+                                  ? ": node id out of range"
+                                  : ": expected two node ids";
+            throw std::runtime_error("line " + std::to_string(lineNo) + why);
         }
         if (a < 0 || b < 0) {
             throw std::runtime_error("line " + std::to_string(lineNo) +
@@ -69,9 +87,13 @@ Maze parseEdges(std::istream& in) {
         }
         m.addEdge(a, b);
     }
-    if (m.start < 0 || m.goal < 0) {
-        throw std::runtime_error("missing '# start' or '# goal' header");
+    // Name the header that is actually missing instead of a generic
+    // "start or goal" message, so the fix is obvious.
+    if (m.start < 0 && m.goal < 0) {
+        throw std::runtime_error("missing '# start' and '# goal' headers");
     }
+    if (m.start < 0) throw std::runtime_error("missing '# start' header");
+    if (m.goal < 0) throw std::runtime_error("missing '# goal' header");
     // Catch typos such as "# goal 63" in a maze whose exit is cell 64: the
     // solver would otherwise just report "no path".
     if (!m.hasNode(m.start)) {
@@ -86,6 +108,12 @@ Maze parseEdges(std::istream& in) {
 }
 
 Maze loadEdgesFile(const std::string& path) {
+    // On Linux/macOS an ifstream happily "opens" a directory and then reads
+    // nothing, which surfaced as a confusing "missing header" error.
+    std::error_code ec;
+    if (std::filesystem::is_directory(path, ec)) {
+        throw std::runtime_error(path + " is a directory, not a .edges file");
+    }
     std::ifstream f(path);
     if (!f) throw std::runtime_error("cannot open " + path);
     return parseEdges(f);
