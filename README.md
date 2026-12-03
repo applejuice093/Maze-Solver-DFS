@@ -77,6 +77,8 @@ cmake -S . -B build-cmake
 cmake --build build-cmake
 ctest --test-dir build-cmake --output-on-failure
 ```
+Add `-DMAZE_SANITIZE=ON` to the first CMake command to build with
+AddressSanitizer and UBSan (GCC/Clang).
 Without make or CMake:
 ```bash
 g++ -std=c++17 -O2 src/graph.cpp src/dfs.cpp src/bfs.cpp src/main.cpp -o maze_solver
