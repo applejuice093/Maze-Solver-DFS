@@ -44,5 +44,22 @@ if [ "$out" != "Path (3 cells): 1 -> 2 -> 3" ]; then
     fail=1
 fi
 
+expect 2 "unknown option is a usage error" "$BIN" --fast maze/maze1.edges
+expect 2 "two maze files is a usage error" "$BIN" maze/maze1.edges maze/maze2.edges
+expect 0 "--shortest solves sample maze 1" "$BIN" --shortest maze/maze1.edges
+
+detour='# start 1
+# goal 5
+1 2
+2 3
+3 4
+4 5
+1 5'
+out=$(printf '%s\n' "$detour" | "$BIN" --shortest -)
+if [ "$out" != "Path (2 cells): 1 -> 5" ]; then
+    echo "FAIL: --shortest output: $out"
+    fail=1
+fi
+
 [ "$fail" -eq 0 ] && echo "CLI tests passed"
 exit "$fail"
