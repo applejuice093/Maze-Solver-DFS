@@ -25,13 +25,19 @@ Once the grid is established, the engine applies the **Depth First Search** algo
 ### 3. Output Generation
 After reaching the exit, the program prints the route as a sequence of cell ids. Neighbours are explored in ascending order, so the output is deterministic.
 
+DFS finds *a* route, not necessarily the shortest one. Pass `--shortest` to
+solve the same maze with **Breadth First Search (BFS)** instead, which always
+returns a route with the fewest cells, handy for seeing how far the DFS route
+wanders.
+
 ---
 
 ## ✨ Key Features
 
 - **Graph-based Input:** Simple text `.edges` format that is easy to write by hand.
 - **Strict input checking:** Malformed edges, bad or duplicate headers and start/goal cells that are not in the maze are reported with a line number instead of being silently ignored.
-- **Tested:** Unit tests cover backtracking, cycles, unreachable goals, malformed input and a 200k-cell maze; a shell script checks the command line exit codes.
+- **Tested:** Unit tests cover backtracking, cycles, unreachable goals, malformed input, a 200k-cell maze and a randomised DFS-vs-BFS check on 500 graphs; a shell script checks the command line options and exit codes.
+- **Shortest path mode:** `--shortest` switches to BFS for a minimum-length route.
 - **Backtracking Logic:** Implements robust DFS to ensure all possible paths are explored until a solution is found.
 - **Custom Maze Support:** Any maze can be solved once it is written down as an `.edges` graph (see [docs/EDGES_FORMAT.md](docs/EDGES_FORMAT.md)); the solver does not read the PNG images themselves.
 
@@ -43,6 +49,7 @@ After reaching the exit, the program prints the route as a sequence of cell ids.
 ├── src/
 │   ├── graph.h / graph.cpp   # Maze graph + .edges file parser
 │   ├── dfs.h / dfs.cpp       # Iterative DFS solver with backtracking
+│   ├── bfs.h / bfs.cpp       # BFS shortest-path solver (--shortest)
 │   └── main.cpp              # Command line entry point
 ├── tests/test_dfs.cpp        # Unit tests (make test)
 ├── tests/cli_test.sh         # Command line exit-code tests (make test)
@@ -72,13 +79,14 @@ ctest --test-dir build-cmake --output-on-failure
 ```
 Without make or CMake:
 ```bash
-g++ -std=c++17 -O2 src/graph.cpp src/dfs.cpp src/main.cpp -o maze_solver
+g++ -std=c++17 -O2 src/graph.cpp src/dfs.cpp src/bfs.cpp src/main.cpp -o maze_solver
 ```
 
 ### Running the solver
 ```bash
 ./build/maze_solver maze/maze1.edges
 # Path (17 cells): 1 -> 7 -> 8 -> 9 -> 15 -> ... -> 36
+./build/maze_solver --shortest maze/maze1.edges   # BFS shortest path
 make run        # solve every sample maze in maze/
 cat my.edges | ./build/maze_solver -   # read a maze from stdin
 ./build/maze_solver --help
@@ -94,7 +102,7 @@ from source (e.g. with CMake and MSVC) to get the current solver on Windows.
 ### Running the tests
 ```bash
 make test       # unit tests + command line tests
-make sanitize   # unit tests under AddressSanitizer and UBSan (GCC/Clang)
+make sanitize   # unit + CLI tests under AddressSanitizer and UBSan (GCC/Clang)
 ```
 
 ## 📄 License
