@@ -21,11 +21,14 @@ struct Maze {
 };
 
 // Parse a maze from a stream. Throws std::runtime_error (with the offending
-// line number where possible) on malformed input, on missing, duplicate or
-// invalid start/goal headers and when start/goal is not part of any edge.
+// line number where possible) on malformed input, on node ids that do not
+// fit in an int, on missing, duplicate or invalid start/goal headers and when
+// start/goal is not part of any edge. Repeated edges and self-loops are kept
+// as-is; the solvers ignore them.
 Maze parseEdges(std::istream& in);
 
-// Convenience wrapper that opens and parses a file.
+// Convenience wrapper that opens and parses a file. Throws if the path
+// cannot be opened or is a directory.
 Maze loadEdgesFile(const std::string& path);
 
 #endif
