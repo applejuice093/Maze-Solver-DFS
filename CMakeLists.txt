@@ -10,7 +10,7 @@ project(MazeSolverDFS LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_library(maze_core STATIC src/graph.cpp src/dfs.cpp)
+add_library(maze_core STATIC src/graph.cpp src/dfs.cpp src/bfs.cpp)
 target_include_directories(maze_core PUBLIC src)
 if(MSVC)
   target_compile_options(maze_core PRIVATE /W4)

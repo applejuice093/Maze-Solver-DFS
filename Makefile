@@ -1,7 +1,7 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -Wall -Wextra -O2
 BUILD    := build
-LIB_SRC  := src/graph.cpp src/dfs.cpp
+LIB_SRC  := src/graph.cpp src/dfs.cpp src/bfs.cpp
 
 all: $(BUILD)/maze_solver
 

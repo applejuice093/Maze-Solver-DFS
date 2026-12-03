@@ -5,6 +5,7 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "../src/bfs.h"
 #include "../src/dfs.h"
 #include "../src/graph.h"
 
@@ -135,10 +136,23 @@ int main() {
     assert(longPath.size() == static_cast<size_t>(kLen));
     assert(isValidPath(corridor, longPath));
 
+    // BFS returns a shortest path: here DFS takes the long way round
+    // (1-2-3-4-5) while the direct corridor 1-5 is one step.
+    Maze detour = parse("# start 1\n# goal 5\n1 2\n2 3\n3 4\n4 5\n1 5\n");
+    assert((solveDFS(detour) == std::vector<int>{1, 2, 3, 4, 5}));
+    assert((solveBFS(detour) == std::vector<int>{1, 5}));
+    assert(solveBFS(split).empty());
+    assert((solveBFS(same) == std::vector<int>{2}));
+    assert(solveBFS(ghost).empty());
+    assert(solveBFS(corridor).size() == static_cast<size_t>(kLen));
+
     // Bundled sample mazes must all be solvable.
     for (const char* f : {"maze/maze1.edges", "maze/maze2.edges", "maze/maze3.edges"}) {
         Maze m = loadEdgesFile(f);
         assert(isValidPath(m, solveDFS(m)));
+        std::vector<int> shortest = solveBFS(m);
+        assert(isValidPath(m, shortest));
+        assert(shortest.size() <= solveDFS(m).size());
     }
 
     std::cout << "All tests passed\n";
