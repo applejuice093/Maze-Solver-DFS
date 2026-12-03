@@ -4,11 +4,19 @@
 #   cmake -S . -B build-cmake
 #   cmake --build build-cmake
 #   ctest --test-dir build-cmake --output-on-failure
+#
+# Add -DMAZE_SANITIZE=ON (GCC/Clang) to build everything with ASan and UBSan.
 cmake_minimum_required(VERSION 3.14)
 project(MazeSolverDFS LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(MAZE_SANITIZE "Build with AddressSanitizer and UBSan (GCC/Clang)" OFF)
+if(MAZE_SANITIZE AND NOT MSVC)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
+  add_link_options(-fsanitize=address,undefined)
+endif()
 
 add_library(maze_core STATIC src/graph.cpp src/dfs.cpp src/bfs.cpp)
 target_include_directories(maze_core PUBLIC src)
